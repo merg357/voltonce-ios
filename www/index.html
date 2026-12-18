@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VoltOnce — Electrician Calculator</title>
+<style>
+:root{--bg:#0B1017;--panel:#131C28;--panel2:#182434;--line:#24344A;--txt:#E8EEF5;--mut:#93A5BB;--acc:#F5B83D;--acc2:#2DD4BF;--bad:#F87171;--good:#34D399}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.45;padding-bottom:34px}
+header{padding:20px 18px 6px}
+.logo{font-size:15px;letter-spacing:.14em;color:var(--acc);font-weight:700;text-transform:uppercase}
+h1{font-size:27px;line-height:1.15;margin:6px 0 8px}
+h2{font-size:20px;margin:0 0 8px}
+h3{font-size:16px;margin:14px 0 6px}
+p{color:var(--mut)}
+.hero{padding:4px 18px 10px}
+.hero p{font-size:16px}
+.cta{display:block;width:100%;background:var(--acc);color:#14100A;border:0;border-radius:12px;padding:14px;font-size:17px;font-weight:700;margin:14px 0 8px;cursor:pointer}
+.ghost{display:block;width:100%;background:transparent;color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:15px;margin:6px 0;cursor:pointer}
+main{padding:0 18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
+.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;padding:2px 8px;border-radius:20px;background:#1E3A34;color:var(--acc2);text-transform:uppercase}
+table{width:100%;border-collapse:collapse;margin:8px 0}
+td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;font-size:15px}
+th{color:var(--mut);font-weight:600}
+ol.howto{margin:8px 0 8px 20px;color:var(--mut)}
+ol.howto li{margin:6px 0}
+.stats{display:flex;gap:10px;margin:12px 0}
+.stat{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.stat b{display:block;font-size:19px;color:var(--acc)}
+.stat span{font-size:12px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.tool{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;text-align:left;color:var(--txt);width:100%}
+.tool b{display:block;font-size:16px;margin-bottom:4px}
+.tool span{font-size:13px;color:var(--mut)}
+.tool .tag{margin-bottom:8px}
+label{display:block;font-size:13px;color:var(--mut);margin:12px 0 4px;font-weight:600}
+input,select{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:11px;font-size:16px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.result{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px;margin:14px 0;display:none}
+.result.show{display:block}
+.result b.big{font-size:24px;color:var(--acc)}
+.ok{color:var(--good);font-weight:700}.warn{color:var(--acc);font-weight:700}.bad{color:var(--bad);font-weight:700}
+.small{font-size:13px;color:var(--mut)}
+.disc{font-size:12.5px;color:var(--mut);border-top:1px solid var(--line);padding-top:10px;margin-top:14px}
+.back{background:none;border:0;color:var(--acc2);font-size:15px;padding:14px 18px 0;cursor:pointer}
+.view{display:none}.view.on{display:block}
+.job{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0}
+.job b{font-size:15px}.job p{font-size:13px}
+.xrow{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer;background:none;border-top:0;border-left:0;border-right:0;width:100%;color:var(--txt);text-align:left}
+.xrow span{color:var(--mut);font-size:13px}
+footer{padding:18px;color:var(--mut);font-size:12.5px}
+</style>
+</head>
+<body>
+<div class="view on" id="v-home">
+  <header>
+    <div class="logo">VoltOnce</div>
+    <h1>Electrician Calculator</h1>
+  </header>
+  <div class="hero">
+    <p>NEC-first field calculators, built imperial-native for US electricians: voltage drop, conduit fill, box fill, wire ampacity, motor FLA, breaker sizing and unlimited saved jobs — every calculator included, nothing held back. No subscription, no ads, no account, fully offline.</p>
+    <div class="stats">
+      <div class="stat"><b id="hs-jobs">0</b><span>saved jobs</span></div>
+      <div class="stat"><b id="hs-calcs">0</b><span>calculations</span></div>
+      <div class="stat"><b id="hs-plan">Full</b><span>edition</span></div>
+    </div>
+  </div>
+  <main>
+    <h3>Calculators</h3>
+    <div class="grid">
+      <button class="tool" onclick="VO.show('vdrop')"><span class="tag">Included</span><b>Voltage Drop</b><span>One-way run length, load and wire size — drop in volts and percent, with the 3% / 5% guidance.</span></button>
+      <button class="tool" onclick="VO.show('conduit')"><span class="tag">Included</span><b>Conduit Fill</b><span>THHN conductors in EMT — fill percent against the Chapter 9 limits.</span></button>
+      <button class="tool" onclick="VO.show('boxfill')"><span class="tag">Included</span><b>Box Fill</b><span>Required box volume from conductors, grounds, devices and clamps.</span></button>
+      <button class="tool" onclick="VO.show('ampacity')"><span class="tag">Included</span><b>Wire Ampacity</b><span>Headline ampacity lookup by size, material and temperature column.</span></button>
+      <button class="tool" onclick="VO.show('motor')"><span class="tag">Included</span><b>Motor FLA</b><span>Full-load amps by horsepower, phase and voltage.</span></button>
+      <button class="tool" onclick="VO.show('breaker')"><span class="tag">Included</span><b>Breaker Sizing</b><span>Standard breaker size for continuous loads and motor branches.</span></button>
+    </div>
+    <button class="ghost" onclick="VO.show('jobs')">Saved jobs (<span id="jobs-count">0</span> of <span id="jobs-cap">∞</span>)</button>
+
+    <div class="card">
+      <h2>In plain words</h2>
+      <p>VoltOnce does the math you do on a tailgate, with the standard published tables behind it, and it works in a basement with no signal because nothing ever leaves this phone. Every result is a field estimate and a starting point for your own judgment — it is not a substitute for the code book, your AHJ, or local amendments.</p>
+      <p style="margin-top:8px">Tables and formulas follow the NEC 2023 edition — the edition in force in most jurisdictions today. The NEC 2026 edition is published and adoptions are rolling out state by state through 2026–2027; check which edition your jurisdiction has adopted before you rely on any table, here or anywhere.</p>
+    </div>
+
+    <div class="card">
+      <h2>What's included</h2>
+      <table>
+        <tr><th></th><th>This app</th></tr>
+        <tr><td>Voltage drop, conduit fill, box fill</td><td>Yes, in full</td></tr>
+        <tr><td>Wire ampacity lookup</td><td>Yes</td></tr>
+        <tr><td>Motor FLA lookup</td><td>Yes</td></tr>
+        <tr><td>Breaker sizing</td><td>Yes</td></tr>
+        <tr><td>Saved jobs</td><td>Unlimited</td></tr>
+        <tr><td>Ads / subscription / account</td><td>None — no subscription, ever</td></tr>
+      </table>
+      <p class="small">You paid once for VoltOnce on the App Store — every calculator and unlimited saved jobs are included. There is nothing else to buy, ever.</p>
+    </div>
+
+    <div class="card">
+      <h2>How it works</h2>
+      <ol class="howto">
+        <li>Pick a calculator — all six are included, in full, from the first launch.</li>
+        <li>Enter the run, the load and the wire the way you would say them on site — feet, amps, AWG.</li>
+        <li>Read the result with its code guidance (for example, the 3% branch-circuit / 5% total voltage-drop guidance).</li>
+        <li>Save the calculation to a job so the whole job's numbers live together (unlimited jobs).</li>
+        <li>Work the whole set — ampacity, motor FLA and breaker sizing are right there with the rest, no unlock step.</li>
+      </ol>
+    </div>
+
+    <div class="card" id="xtools-home">
+      <h2>More tools from Mergify Studios</h2>
+      <button class="xrow" onclick="VO.openStore('com.mergifystudios.frsplanner')"><div><b>FRS Planner</b><br><span>Retirement and DROP planning for first responders</span></div><span>›</span></button>
+      <button class="xrow" onclick="VO.openStore('com.mergifystudios.pumpopstrainer')"><div><b>Pump Ops Trainer</b><br><span>Fire pump hydraulics drills and reference</span></div><span>›</span></button>
+    </div>
+    <p class="disc">Field estimates only — not a substitute for the National Electrical Code, the manufacturer's instructions, or your local amendments and AHJ. Tables per NEC 2023. Verify every result before you pull wire.</p>
+  </main>
+</div>
+
+<!-- ============ VOLTAGE DROP ============ -->
+<div class="view" id="v-vdrop">
+  <button class="back" onclick="VO.show('home')">‹ Back</button>
+  <main>
+    <h2>Voltage Drop</h2>
+    <p>Voltage drop = K × length × current ÷ circular mils (×2 single-phase, ×√3 three-phase). K = 12.9 copper, 21.2 aluminum.</p>
+    <div class="row2">
+      <div><label>Phase</label><select id="vd-phase"><option value="1">Single-phase</option><option value="3">Three-phase</option></select></div>
+      <div><label>Conductor material</label><select id="vd-mat"><option value="cu">Copper</option><option value="al">Aluminum</option></select></div>
+    </div>
+    <div class="row2">
+      <div><label>Wire size (AWG / kcmil)</label><select id="vd-awg"></select></div>
+      <div><label>System voltage (V)</label><input id="vd-volts" type="number" value="120"></div>
+    </div>
+    <div class="row2">
+      <div><label>One-way length (ft)</label><input id="vd-len" type="number" value="100"></div>
+      <div><label>Load current (A)</label><input id="vd-amps" type="number" value="16"></div>
+    </div>
+    <button class="cta" onclick="VO.calcVDrop()">Calculate</button>
+    <div class="result" id="vd-result"></div>
+    <button class="ghost" id="vd-save" style="display:none" onclick="VO.saveCalc('Voltage Drop','vd-result')">Save to a job</button>
+    <p class="disc">Guidance: keep branch-circuit drop at or under 3% and feeder + branch total at or under 5% (NEC informational-note guidance). Field estimate — verify against the code book and local amendments.</p>
+  </main>
+</div>
+
+<!-- ============ CONDUIT FILL ============ -->
+<div class="view" id="v-conduit">
+  <button class="back" onclick="VO.show('home')">‹ Back</button>
+  <main>
+    <h2>Conduit Fill — EMT, THHN</h2>
+    <p>Conductor areas and conduit areas per NEC Chapter 9. Fill limits: 53% for 1 conductor, 31% for 2, 40% for 3 or more.</p>
+    <label>EMT trade size</label>
+    <select id="cf-size">
+      <option value="0.5">1/2 in</option><option value="0.75" selected>3/4 in</option><option value="1">1 in</option>
+      <option value="1.25">1-1/4 in</option><option value="1.5">1-1/2 in</option><option value="2">2 in</option>
+    </select>
+    <div id="cf-rows"></div>
+    <button class="ghost" onclick="VO.addConduitRow()">+ Add a conductor size</button>
+    <button class="cta" onclick="VO.calcConduit()">Calculate fill</button>
+    <div class="result" id="cf-result"></div>
+    <button class="ghost" id="cf-save" style="display:none" onclick="VO.saveCalc('Conduit Fill','cf-result')">Save to a job</button>
+    <p class="disc">Areas are the standard Chapter 9 headline values for THHN/THWN-2 conductors in EMT. Other insulation types and conduit types differ — check the tables for your exact combination. Field estimate only.</p>
+  </main>
+</div>
+
+<!-- ============ BOX FILL ============ -->
+<div class="view" id="v-boxfill">
+  <button class="back" onclick="VO.show('home')">‹ Back</button>
+  <main>
+    <h2>Box Fill</h2>
+    <p>Required volume = conductor allowances × the volume per conductor for its size. All equipment grounds together count as one allowance (of the largest ground); each device counts as two allowances; internal clamps together count as one.</p>
+    <div class="row2">
+      <div><label>Conductors entering (count)</label><input id="bf-ncond" type="number" value="6"></div>
+      <div><label>Conductor size</label><select id="bf-awg"><option>14</option><option selected>12</option><option>10</option><option>8</option><option>6</option></select></div>
+    </div>
+    <div class="row2">
+      <div><label>Devices (switches / receptacles)</label><input id="bf-ndev" type="number" value="1"></div>
+      <div><label>Internal cable clamps?</label><select id="bf-clamps"><option value="0">No</option><option value="1">Yes</option></select></div>
+    </div>
+    <label>Box</label>
+    <select id="bf-box">
+      <option value="18">4 in square × 1-1/2 in deep — 18.0 cu in</option>
+      <option value="30.3">4 in square × 2-1/8 in deep — 30.3 cu in</option>
+      <option value="25.5">4-11/16 in square × 1-1/2 in deep — 25.5 cu in</option>
+      <option value="42">4-11/16 in square × 2-1/8 in deep — 42.0 cu in</option>
+      <option value="12.5">Single-gang device box 3×2×2-1/2 in — 12.5 cu in</option>
+      <option value="18">Single-gang device box 3×2×3-1/2 in — 18.0 cu in</option>
+      <option value="12.5">4 in octagonal × 1-1/2 in deep — 12.5 cu in</option>
+    </select>
+    <button class="cta" onclick="VO.calcBox()">Calculate required volume</button>
+    <div class="result" id="bf-result"></div>
+    <button class="ghost" id="bf-save" style="display:none" onclick="VO.saveCalc('Box Fill','bf-result')">Save to a job</button>
+    <p class="disc">Volume per conductor: 14 AWG 2.00, 12 AWG 2.25, 10 AWG 2.50, 8 AWG 3.00, 6 AWG 5.00 cu in. Fixture studs, hickeys and conductors that originate and terminate inside the box have their own rules — check the code book. Field estimate only.</p>
+  </main>
+</div>
+
+<!-- ============ AMPACITY ============ -->
+<div class="view" id="v-ampacity">
+  <button class="back" onclick="VO.show('home')">‹ Back</button>
+  <main>
+    <h2>Wire Ampacity</h2>
+    <div id="amp-body">
+      <div class="row2">
+        <div><label>Material</label><select id="am-mat"><option value="cu">Copper</option><option value="al">Aluminum</option></select></div>
+        <div><label>Temperature column</label><select id="am-temp"><option value="60">60°C</option><option value="75" selected>75°C</option><option value="90">90°C</option></select></div>
+      </div>
+      <label>Wire size (AWG / kcmil)</label><select id="am-awg"></select>
+      <button class="cta" onclick="VO.calcAmpacity()">Look up ampacity</button>
+      <div class="result" id="am-result"></div>
+      <button class="ghost" id="am-save" style="display:none" onclick="VO.saveCalc('Ampacity','am-result')">Save to a job</button>
+      <p class="disc">Headline ampacity values for conductors in raceway/cable, not more than 3 current-carrying conductors, 30°C ambient — before any adjustment or correction factors, and before termination-temperature and small-conductor overcurrent limits, all of which can lower the usable value. Field reference only.</p>
+    </div>
+  </main>
+</div>
+
+<!-- ============ MOTOR FLA ============ -->
+<div class="view" id="v-motor">
+  <button class="back" onclick="VO.show('home')">‹ Back</button>
+  <main>
+    <h2>Motor Full-Load Amps</h2>
+    <div id="mot-body">
+      <div class="row2">
+        <div><label>Horsepower</label><select id="mo-hp"></select></div>
+        <div><label>Phase</label><select id="mo-phase"><option value="3">Three-phase</option><option value="1">Single-phase</option></select></div>
+      </div>
+      <label>Voltage</label><select id="mo-volts"></select>
+      <button class="cta" onclick="VO.calcMotor()">Look up FLA</button>
+      <div class="result" id="mo-result"></div>
+      <button class="ghost" id="mo-save" style="display:none" onclick="VO.saveCalc('Motor FLA','mo-result')">Save to a job</button>
+      <p class="disc">Table full-load currents are used for conductor sizing, disconnects and overload sizing — use the motor nameplate current for overload protection settings. Values are the standard published headline figures for common horsepower/voltage combinations. Field reference only.</p>
+    </div>
+  </main>
+</div>
+
+<!-- ============ BREAKER SIZING ============ -->
+<div class="view" id="v-breaker">
+  <button class="back" onclick="VO.show('home')">‹ Back</button>
+  <main>
+    <h2>Breaker Sizing</h2>
+    <div id="brk-body">
+      <label>Load type</label>
+      <select id="br-type"><option value="continuous">Continuous load (runs 3+ hours)</option><option value="noncontinuous">Non-continuous load</option><option value="motor">Motor branch circuit (inverse-time breaker)</option></select>
+      <label id="br-amps-label">Load current (A)</label>
+      <input id="br-amps" type="number" value="16">
+      <button class="cta" onclick="VO.calcBreaker()">Size the breaker</button>
+      <div class="result" id="br-result"></div>
+      <button class="ghost" id="br-save" style="display:none" onclick="VO.saveCalc('Breaker Sizing','br-result')">Save to a job</button>
+      <p class="disc">Continuous loads are sized at 125% of the load; motor branch-circuit inverse-time breakers may go up to 250% of the table FLA (rounding up to the next standard size is permitted when the product does not land on one). The conductor must still be protected for its own ampacity and the load served. Field estimate only — the code book and your AHJ govern.</p>
+    </div>
+  </main>
+</div>
+
+<!-- ============ SAVED JOBS ============ -->
+<div class="view" id="v-jobs">
+  <button class="back" onclick="VO.show('home')">‹ Back</button>
+  <main>
+    <h2>Saved Jobs</h2>
+    <p>Calculations you save collect here under a job name. Jobs are unlimited — keep as many as the work needs.</p>
+    <label>New job name</label>
+    <input id="job-name" type="text" placeholder="e.g. Smith kitchen remodel">
+    <button class="ghost" onclick="VO.createJob()">Create job</button>
+    <div id="jobs-list"></div>
+  </main>
+</div>
+
+<footer>VoltOnce by Mergify Studios. Field estimates and reference values only — not a substitute for the National Electrical Code, manufacturer instructions, or local amendments. Tables per NEC 2023, the edition in force in most jurisdictions; check your local adoption.</footer>
+
+<script>
+/* ================= DATA — standard published NEC headline tables =================
+   Circular mils; Chapter 9 THHN conductor areas (sq in) and EMT areas (sq in);
+   box-fill volume per conductor (cu in); ampacity headline values (60/75/90C);
+   motor full-load currents for common HP/voltage combinations. */
+const CM = {"14":4110,"12":6530,"10":10380,"8":16510,"6":26240,"4":41740,"3":52620,"2":66360,"1":83690,"1/0":105600,"2/0":133100,"3/0":167800,"4/0":211600,"250":250000,"300":300000,"350":350000,"400":400000,"500":500000,"600":600000,"750":750000};
+const AWG_LIST = Object.keys(CM);
+const THHN_AREA = {"14":0.0097,"12":0.0133,"10":0.0211,"8":0.0366,"6":0.0507,"4":0.0824,"3":0.0973,"2":0.1158,"1":0.1562,"1/0":0.1855,"2/0":0.2223,"3/0":0.2679,"4/0":0.3237};
+const EMT_AREA = {"0.5":0.304,"0.75":0.533,"1":0.864,"1.25":1.496,"1.5":2.036,"2":3.356};
+const BOX_VOL = {"14":2.00,"12":2.25,"10":2.50,"8":3.00,"6":5.00};
+/* ampacity[size] = {cu:[60,75,90], al:[60,75,90]} — headline values, <=3 CCC, 30C ambient */
+const AMPACITY = {
+ "14":{cu:[20,20,25]}, "12":{cu:[25,25,30],al:[20,20,25]}, "10":{cu:[35,35,40],al:[30,35,35]},
+ "8":{cu:[40,50,55],al:[40,45,50]}, "6":{cu:[55,65,75],al:[40,55,60]}, "4":{cu:[70,85,95],al:[55,65,75]},
+ "3":{cu:[85,100,115],al:[65,75,85]}, "2":{cu:[95,115,130],al:[75,90,100]},
+ "1":{cu:[110,130,145],al:[85,100,115]}, "1/0":{cu:[125,150,170],al:[100,120,135]},
+ "2/0":{cu:[145,175,195],al:[115,135,150]}, "3/0":{cu:[165,200,225],al:[130,155,175]},
+ "4/0":{cu:[195,230,260],al:[150,180,205]}, "250":{cu:[215,255,290],al:[170,205,230]},
+ "300":{cu:[240,285,320],al:[190,230,255]}, "350":{cu:[260,310,350],al:[210,250,280]},
+ "400":{cu:[280,335,380],al:[225,270,305]}, "500":{cu:[320,380,430],al:[260,310,350]},
+ "600":{cu:[350,420,475],al:[285,340,385]}, "750":{cu:[400,475,535],al:[320,385,435]}};
+const SMALL_OCPD = {"14":15,"12":20,"10":30}; /* small-conductor overcurrent caps (Cu; Al 12->15, 10->25) */
+const SMALL_OCPD_AL = {"12":15,"10":25};
+/* motor FLA: hp -> {v230, v460} three-phase; {v115, v230} single-phase */
+const FLA3 = {"1":[3.6,1.8],"1.5":[5.2,2.6],"2":[6.8,3.4],"3":[9.6,4.8],"5":[15.2,7.6],"7.5":[22,11],"10":[28,14],"15":[42,21],"20":[54,27],"25":[68,34],"30":[80,40],"40":[104,52],"50":[130,65],"60":[154,77],"75":[192,96],"100":[248,124],"125":[312,156],"150":[360,180],"200":[480,240]};
+const FLA1 = {"1":[16,8],"1.5":[20,10],"2":[24,12],"3":[34,17],"5":[56,28],"7.5":[80,40],"10":[100,50]};
+const STD_BREAKERS = [15,20,25,30,35,40,45,50,60,70,80,90,100,110,125,150,175,200,225,250,300,350,400,450,500,600];
+
+const VO = {
+  state: { curCalc:null },
+  /* ---------- pure math (QC calls these directly) ---------- */
+  voltageDrop(o){
+    const K = o.material === "al" ? 21.2 : 12.9;
+    const cm = CM[o.awg]; if (!cm) return null;
+    const factor = o.phase === 3 ? Math.sqrt(3) : 2;
+    const vd = factor * K * o.lengthFt * o.amps / cm;
+    const pct = vd / o.volts * 100;
+    return { vd: Math.round(vd*100)/100, pct: Math.round(pct*100)/100, within3: pct <= 3, within5: pct <= 5 };
+  },
+  conduitFill(o){
+    const area = EMT_AREA[o.tradeSize]; if (area == null) return null;
+    let used = 0, count = 0;
+    for (const c of o.conductors) { const a = THHN_AREA[c.awg]; if (a == null) return null; used += a * c.count; count += c.count; }
+    const limitPct = count <= 1 ? 53 : (count === 2 ? 31 : 40);
+    const maxArea = area * limitPct / 100;
+    const pctOfConduit = used / area * 100;
+    return { usedArea: Math.round(used*10000)/10000, conduitArea: area, limitPct: limitPct,
+             maxArea: Math.round(maxArea*10000)/10000, pct: Math.round(pctOfConduit*100)/100,
+             count: count, pass: used <= maxArea + 1e-9 };
+  },
+  boxFill(o){
+    const v = BOX_VOL[o.awg]; if (v == null) return null;
+    const allowances = o.conductors + 1 /* all grounds = 1 */ + o.devices * 2 + (o.clamps ? 1 : 0);
+    const required = allowances * v;
+    return { allowances: allowances, perConductor: v, required: Math.round(required*100)/100,
+             boxVolume: o.boxVolume, pass: required <= o.boxVolume + 1e-9,
+             headroom: Math.round((o.boxVolume - required)*100)/100 };
+  },
+  ampacity(awg, material, tempC){
+    const row = AMPACITY[awg]; if (!row || !row[material]) return null;
+    const idx = tempC === 60 ? 0 : (tempC === 75 ? 1 : 2);
+    const amps = row[material][idx];
+    let ocpd = null;
+    if (material === "cu" && SMALL_OCPD[awg]) ocpd = SMALL_OCPD[awg];
+    if (material === "al" && SMALL_OCPD_AL[awg]) ocpd = SMALL_OCPD_AL[awg];
+    return { amps: amps, maxOcpd: ocpd };
+  },
+  motorFLA(hp, phase, volts){
+    if (phase === 3) { const r = FLA3[hp]; if (!r) return null; return volts >= 400 ? r[1] : r[0]; }
+    const r = FLA1[hp]; if (!r) return null; return volts <= 120 ? r[0] : r[1];
+  },
+  nextBreaker(amps){ for (const b of STD_BREAKERS) if (b >= amps - 1e-9) return b; return null; },
+  breakerSize(o){
+    if (o.type === "motor") {
+      const maxAmps = o.amps * 2.5;
+      const size = VO.nextBreaker(Math.ceil(maxAmps - 1e-9) === maxAmps ? maxAmps : maxAmps);
+      return { basis: Math.round(maxAmps*100)/100, size: VO.nextBreaker(maxAmps), rule: "250% of table FLA, next standard size up permitted" };
+    }
+    const factor = o.type === "continuous" ? 1.25 : 1.0;
+    const basis = o.amps * factor;
+    return { basis: Math.round(basis*100)/100, size: VO.nextBreaker(basis), rule: o.type === "continuous" ? "125% of continuous load" : "100% of non-continuous load" };
+  },
+  /* ---------- jobs (localStorage) ---------- */
+  jobs(){ try { return JSON.parse(localStorage.getItem("voltonce_jobs") || "[]"); } catch(e){ return []; } },
+  saveJobs(j){ try { localStorage.setItem("voltonce_jobs", JSON.stringify(j)); } catch(e){} },
+  createJob(){
+    const name = (document.getElementById("job-name").value || "").trim() || "Untitled job";
+    const j = VO.jobs(); j.push({ name: name, entries: [], created: Date.now() });
+    VO.saveJobs(j); document.getElementById("job-name").value = "";
+    VO.renderJobs(); VO.renderHomeStats(); return true;
+  },
+  saveCalc(kind, resultId){
+    const el = document.getElementById(resultId);
+    const text = el ? el.textContent.replace(/\s+/g, " ").trim() : "";
+    let j = VO.jobs();
+    if (!j.length) {
+      j.push({ name: "Job 1", entries: [], created: Date.now() }); VO.saveJobs(j);
+    }
+    j[j.length - 1].entries.push({ kind: kind, text: text, at: Date.now() });
+    VO.saveJobs(j); VO.renderHomeStats();
+    alert("Saved to " + j[j.length - 1].name + ".");
+  },
+  /* ---------- navigation ---------- */
+  show(name){
+    document.querySelectorAll(".view").forEach(v => v.classList.remove("on"));
+    document.getElementById("v-" + name).classList.add("on");
+    window.__curView = name;
+    window.scrollTo(0, 0);
+    if (window.AndroidBridge && AndroidBridge.setSubScreen) { try { AndroidBridge.setSubScreen(name !== "home"); } catch(e){} }
+    if (name === "jobs") VO.renderJobs();
+    if (name === "home") VO.renderHomeStats();
+  },
+  openStore(pkg){ try { if (window.AndroidBridge && AndroidBridge.openStore) AndroidBridge.openStore(pkg); else if (window.Android && Android.openStore) Android.openStore(pkg); } catch(e){} },
+  /* ---------- rendering ---------- */
+  renderHomeStats(){
+    const j = VO.jobs();
+    let calcs = 0; j.forEach(x => calcs += x.entries.length);
+    try { calcs += parseInt(localStorage.getItem("voltonce_calcs") || "0", 10) || 0; } catch(e){}
+    document.getElementById("hs-jobs").textContent = j.length;
+    document.getElementById("hs-calcs").textContent = calcs;
+    document.getElementById("hs-plan").textContent = "Full";
+    document.getElementById("jobs-count").textContent = j.length;
+    document.getElementById("jobs-cap").textContent = "∞";
+  },
+  renderJobs(){
+    const j = VO.jobs(); const box = document.getElementById("jobs-list");
+    if (!j.length) { box.innerHTML = '<p class="small" style="margin-top:10px">No jobs yet. Run a calculation and tap “Save to a job”.</p>'; return; }
+    box.innerHTML = j.map((job, i) => '<div class="job"><b>' + job.name.replace(/</g, "&lt;") + '</b>' +
+      (job.entries.length ? job.entries.map(e => '<p><b>' + e.kind + ':</b> ' + e.text.replace(/</g, "&lt;") + '</p>').join("") : '<p>No calculations saved yet.</p>') + '</div>').join("");
+  },
+  bumpCalc(){ try { localStorage.setItem("voltonce_calcs", String((parseInt(localStorage.getItem("voltonce_calcs") || "0", 10) || 0) + 1)); } catch(e){} VO.renderHomeStats(); },
+  /* ---------- calculators (UI) ---------- */
+  calcVDrop(){
+    const o = { phase: parseInt(document.getElementById("vd-phase").value, 10),
+      material: document.getElementById("vd-mat").value, awg: document.getElementById("vd-awg").value,
+      volts: parseFloat(document.getElementById("vd-volts").value), lengthFt: parseFloat(document.getElementById("vd-len").value),
+      amps: parseFloat(document.getElementById("vd-amps").value) };
+    const r = VO.voltageDrop(o); const el = document.getElementById("vd-result");
+    if (!r || !(o.volts > 0)) { el.className = "result show"; el.innerHTML = '<span class="bad">Check the inputs.</span>'; return; }
+    el.className = "result show";
+    el.innerHTML = '<b class="big">' + r.vd.toFixed(2) + ' V drop</b><br>' + r.pct.toFixed(2) + '% of ' + o.volts + ' V — ' +
+      (r.within3 ? '<span class="ok">within the 3% branch-circuit guidance</span>' : (r.within5 ? '<span class="warn">over 3% — inside 5% total only if the feeder drop is small</span>' : '<span class="bad">over the 5% total guidance — upsize the conductor</span>'));
+    document.getElementById("vd-save").style.display = "";
+    VO.bumpCalc(); XP.success();
+  },
+  addConduitRow(){
+    const rows = document.getElementById("cf-rows");
+    const d = document.createElement("div"); d.className = "row2 cf-row";
+    d.innerHTML = '<div><label>Conductor size (THHN)</label><select class="cf-awg">' + Object.keys(THHN_AREA).map(a => '<option' + (a === "12" ? " selected" : "") + '>' + a + '</option>').join("") + '</select></div>' +
+      '<div><label>Count</label><input class="cf-count" type="number" value="3"></div>';
+    rows.appendChild(d);
+  },
+  calcConduit(){
+    const conductors = [];
+    document.querySelectorAll(".cf-row").forEach(r => {
+      const n = parseInt(r.querySelector(".cf-count").value, 10) || 0;
+      if (n > 0) conductors.push({ awg: r.querySelector(".cf-awg").value, count: n });
+    });
+    const r = VO.conduitFill({ tradeSize: document.getElementById("cf-size").value, conductors: conductors });
+    const el = document.getElementById("cf-result");
+    if (!r || !conductors.length) { el.className = "result show"; el.innerHTML = '<span class="bad">Add at least one conductor.</span>'; return; }
+    el.className = "result show";
+    el.innerHTML = '<b class="big">' + r.pct.toFixed(2) + '% filled</b><br>Conductors take ' + r.usedArea.toFixed(4) + ' sq in of the ' + r.limitPct + '% allowance (' + r.maxArea.toFixed(4) + ' sq in of ' + r.conduitArea + ' sq in) — ' +
+      (r.pass ? '<span class="ok">within the Chapter 9 fill limit</span>' : '<span class="bad">over the fill limit — upsize the conduit</span>');
+    document.getElementById("cf-save").style.display = "";
+    VO.bumpCalc(); XP.success();
+  },
+  calcBox(){
+    const o = { conductors: parseInt(document.getElementById("bf-ncond").value, 10) || 0,
+      awg: document.getElementById("bf-awg").value, devices: parseInt(document.getElementById("bf-ndev").value, 10) || 0,
+      clamps: document.getElementById("bf-clamps").value === "1", boxVolume: parseFloat(document.getElementById("bf-box").value) };
+    const r = VO.boxFill(o); const el = document.getElementById("bf-result");
+    if (!r || o.conductors <= 0) { el.className = "result show"; el.innerHTML = '<span class="bad">Enter at least one conductor.</span>'; return; }
+    el.className = "result show";
+    el.innerHTML = '<b class="big">' + r.required.toFixed(2) + ' cu in required</b><br>' + r.allowances + ' allowances × ' + r.perConductor.toFixed(2) + ' cu in (' + o.conductors + ' conductors + grounds as 1 + ' + o.devices + ' device(s) × 2' + (o.clamps ? ' + clamps as 1' : '') + ') against a ' + r.boxVolume.toFixed(1) + ' cu in box — ' +
+      (r.pass ? '<span class="ok">fits, with ' + r.headroom.toFixed(2) + ' cu in to spare</span>' : '<span class="bad">does not fit — use a larger box</span>');
+    document.getElementById("bf-save").style.display = "";
+    VO.bumpCalc(); XP.success();
+  },
+  calcAmpacity(){
+    const r = VO.ampacity(document.getElementById("am-awg").value, document.getElementById("am-mat").value, parseInt(document.getElementById("am-temp").value, 10));
+    const el = document.getElementById("am-result");
+    if (!r) { el.className = "result show"; el.innerHTML = '<span class="bad">No headline value for that combination.</span>'; return; }
+    el.className = "result show";
+    el.innerHTML = '<b class="big">' + r.amps + ' A</b><br>Headline ampacity before adjustment/correction factors.' +
+      (r.maxOcpd ? '<br>Small-conductor rule: overcurrent protection may not exceed <b>' + r.maxOcpd + ' A</b> for this size.' : '');
+    document.getElementById("am-save").style.display = "";
+    VO.bumpCalc(); XP.success();
+  },
+  calcMotor(){
+    const hp = document.getElementById("mo-hp").value, phase = parseInt(document.getElementById("mo-phase").value, 10), volts = parseInt(document.getElementById("mo-volts").value, 10);
+    const fla = VO.motorFLA(hp, phase, volts); const el = document.getElementById("mo-result");
+    if (fla == null) { el.className = "result show"; el.innerHTML = '<span class="bad">No table value for that combination.</span>'; return; }
+    el.className = "result show";
+    el.innerHTML = '<b class="big">' + fla + ' A full-load current</b><br>Table value for a ' + hp + ' HP, ' + (phase === 3 ? "three-phase" : "single-phase") + ', ' + volts + ' V motor. Use it for conductor and disconnect sizing; use the nameplate for overload settings.';
+    document.getElementById("mo-save").style.display = "";
+    VO.bumpCalc(); XP.success();
+  },
+  calcBreaker(){
+    const type = document.getElementById("br-type").value, amps = parseFloat(document.getElementById("br-amps").value);
+    const r = VO.breakerSize({ type: type, amps: amps }); const el = document.getElementById("br-result");
+    if (!r || !(amps > 0) || !r.size) { el.className = "result show"; el.innerHTML = '<span class="bad">Check the inputs.</span>'; return; }
+    el.className = "result show";
+    el.innerHTML = '<b class="big">' + r.size + ' A standard breaker</b><br>Sized on ' + r.basis + ' A (' + r.rule + '). Confirm the conductor ampacity and the load both suit this size.';
+    document.getElementById("br-save").style.display = "";
+    VO.bumpCalc(); XP.success();
+  },
+};
+window.__onReviewResult = function(){};
+window.PRBack = function(){ VO.show("home"); };
+window.__curView = "home";
+
+/* Ratings gate (fleet standard, REVIEW-GATE-STANDARD.md): fires from a
+   success moment only, after the 3rd completed core action, at most once
+   per 30 days, at most twice lifetime. */
+const XP_SEEN = "voltonce_xp_sessions", XP_LAST = "voltonce_xp_last", XP_SHOWN = "voltonce_xp_shown", XP_COUNT = "voltonce_xp_count";
+const XP = {
+  sessions: 0,
+  init() {
+    try { this.sessions = (parseInt(localStorage.getItem(XP_SEEN) || "0", 10) || 0) + 1; localStorage.setItem(XP_SEEN, String(this.sessions)); }
+    catch (e) { this.sessions = 2; }
+  },
+  eligible() {
+    try {
+      if ((parseInt(localStorage.getItem(XP_COUNT) || "0", 10) || 0) < 3) return false;
+      if ((parseInt(localStorage.getItem(XP_SHOWN) || "0", 10) || 0) >= 2) return false;
+      const last = parseInt(localStorage.getItem(XP_LAST) || "0", 10) || 0;
+      if (last && Date.now() - last < 30 * 24 * 3600 * 1000) return false;
+    } catch (e) { return false; }
+    return true;
+  },
+  success() {
+    try { localStorage.setItem(XP_COUNT, String((parseInt(localStorage.getItem(XP_COUNT) || "0", 10) || 0) + 1)); } catch (e) {}
+    if (!this.eligible()) return;
+    if (!(window.ReviewBridge && ReviewBridge.requestReview)) return;
+    try {
+      localStorage.setItem(XP_LAST, String(Date.now()));
+      localStorage.setItem(XP_SHOWN, String((parseInt(localStorage.getItem(XP_SHOWN) || "0", 10) || 0) + 1));
+    } catch (e) {}
+    try { ReviewBridge.requestReview(); } catch (e) {}
+  }
+};
+XP.init();
+
+/* ---------- populate selects ---------- */
+(function(){
+  const fill = (id, list, sel) => { const el = document.getElementById(id); if (!el) return;
+    el.innerHTML = list.map(a => '<option value="' + a + '"' + (a === sel ? " selected" : "") + '>' + a + '</option>').join(""); };
+  fill("vd-awg", AWG_LIST, "12");
+  fill("am-awg", Object.keys(AMPACITY), "12");
+  const hp3 = Object.keys(FLA3), hp1 = Object.keys(FLA1);
+  const moHp = document.getElementById("mo-hp");
+  const renderHp = () => { const ph = document.getElementById("mo-phase").value;
+    moHp.innerHTML = (ph === "3" ? hp3 : hp1).map(a => '<option value="' + a + '"' + (a === "10" ? " selected" : "") + '>' + a + ' HP</option>').join("");
+    document.getElementById("mo-volts").innerHTML = (ph === "3" ? [208,230,460] : [115,230]).map(v => '<option value="' + v + '"' + (v === 230 ? " selected" : "") + '>' + v + ' V</option>').join(""); };
+  document.getElementById("mo-phase").addEventListener("change", renderHp); renderHp();
+  VO.addConduitRow(); VO.addConduitRow();
+  document.querySelectorAll(".cf-row .cf-count")[1].value = "0";
+  VO.renderHomeStats();
+})();
+</script>
+</body>
+</html>

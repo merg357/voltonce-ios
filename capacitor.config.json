@@ -1,0 +1,8 @@
+{
+  "appId": "com.mergifystudios.voltonce",
+  "appName": "VoltOnce",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
